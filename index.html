@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Sprint | سباق المذاكرة</title>
+<style>
+:root{--bg:#fff4d6;--card:#fff;--ink:#111;--mute:#555;--ac:#ff5c8a;--y:#ffd23f;--b:#3a86ff}
+*{box-sizing:border-box}body{margin:0;font:17px/1.7 "Trebuchet MS",Tahoma,Arial,sans-serif;background:var(--bg) radial-gradient(#0002 1px,transparent 1px) 0 0/18px 18px;color:var(--ink)}
+main{max-width:760px;margin:auto;padding:20px 16px 60px}
+h1{margin:0 0 4px;font-size:2.4rem;background:var(--y);display:inline-block;padding:0 12px;border:3px solid #111;box-shadow:5px 5px 0 #111;transform:rotate(-1.5deg)}
+h2{margin:0 0 10px;font-size:1.2rem;background:var(--b);color:#fff;display:inline-block;padding:0 10px;border:2px solid #111}
+.card{background:var(--card);border:3px solid #111;box-shadow:7px 7px 0 #111;padding:18px;margin:22px 0}
+button,input,select{font:inherit;border:3px solid #111;padding:8px 14px;background:#fff;color:#111}
+button{background:var(--ac);cursor:pointer;margin:3px;font-weight:700;box-shadow:3px 3px 0 #111}button:active{transform:translate(3px,3px);box-shadow:none}button.alt{background:var(--y)}
+.big{font-size:3rem;font-weight:900;text-align:center;direction:ltr;letter-spacing:2px}
+.fc{min-height:130px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.4rem;direction:ltr;background:var(--y);border:3px dashed #111;padding:14px;cursor:pointer;margin:10px 0}
+.mute{color:var(--mute);font-size:.9rem}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style></head><body><main>
+<h1>Study Sprint</h1><div class="mute">سباق المذاكرة: عد تنازلي للامتحان، مؤقت تركيز، وكروت قوانين رياضة وفيزياء. كل بياناتك بتتحفظ على جهازك بس.</div>
+
+<div class="card"><h2>العد التنازلي للامتحان</h2>
+<div class="row"><input type="text" id="exname" placeholder="اسم الامتحان" value="امتحان شامل"><input type="date" id="exdate"></div>
+<div class="big" id="cd">--</div><div class="mute" id="cdnote"></div></div>
+
+<div class="card"><h2>مؤقت التركيز (بومودورو)</h2>
+<div class="big" id="tm">25:00</div>
+<div class="row"><button onclick="start(25)">25 دقيقة مذاكرة</button><button class="alt" onclick="start(5)">5 راحة</button><button class="alt" onclick="stop()">إيقاف</button></div>
+<div class="mute">جلسات المذاكرة المكتملة اليوم: <b id="sessions">0</b></div></div>
+
+<div class="card"><h2>كروت القوانين</h2>
+<div class="row"><select id="sub" onchange="pick()"><option value="all">الكل</option><option value="phys">فيزياء</option><option value="math">رياضة</option></select>
+<span class="mute">اضغط على الكارت لإظهار الإجابة</span></div>
+<div class="fc" id="fc" onclick="flip()"></div>
+<div class="row"><button onclick="rate(1)">عرفتها</button><button class="alt" onclick="rate(0)">لسه</button><span class="mute" id="score"></span></div></div>
+
+<script>
+const $=id=>document.getElementById(id), S=k=>localStorage.getItem(k), W=(k,v)=>localStorage.setItem(k,v);
+const cards=[
+["phys","قانون أوم","V = I · R"],["phys","القدرة الكهربية","P = V · I"],["phys","المقاومة النوعية","R = ρ · L / A"],
+["phys","القانون الثاني لنيوتن","F = m · a"],["phys","طاقة الحركة","KE = ½ m v²"],["phys","قانون كولوم","F = k · q₁q₂ / r²"],
+["phys","القوة المغناطيسية على سلك","F = B · I · L · sin θ"],["phys","التدفق المغناطيسي","Φ = B · A · cos θ"],["phys","قانون فارادي","emf = − N · ΔΦ/Δt"],
+["math","مشتقة xⁿ","n · xⁿ⁻¹"],["math","تكامل xⁿ","xⁿ⁺¹ / (n+1) + C (n ≠ −1)"],["math","مشتقة sin x","cos x"],["math","مشتقة cos x","− sin x"],
+["math","مشتقة eˣ","eˣ"],["math","مشتقة ln x","1 / x"],["math","تكامل sin x","− cos x + C"],["math","قاعدة الضرب","(f·g)′ = f′g + f g′"],
+["math","قاعدة السلسلة","(f(g(x)))′ = f′(g(x)) · g′(x)"],["math","القانون العام للمعادلة التربيعية","x = (−b ± √(b² − 4ac)) / 2a"]];
+let pool=[],cur=null,shown=false,st=JSON.parse(S("st")||"{}");
+function pick(){const s=$("sub").value;pool=cards.filter(c=>s=="all"||c[0]==s);
+ const w=pool.map(c=>1+(st[c[1]]?0:2));let t=w.reduce((a,b)=>a+b),r=Math.random()*t,i=0;while((r-=w[i])>0)i++;
+ cur=pool[i];shown=false;$("fc").textContent=cur[1];score()}
+function flip(){shown=!shown;$("fc").textContent=shown?cur[2]:cur[1]}
+function rate(k){st[cur[1]]=k;W("st",JSON.stringify(st));pick()}
+function score(){const n=pool.filter(c=>st[c[1]]).length;$("score").textContent="عرفت "+n+" من "+pool.length}
+function cd(){const d=$("exdate").value;W("exname",$("exname").value);if(!d){$("cd").textContent="--";$("cdnote").textContent="اختار تاريخ الامتحان";return}W("exdate",d);
+ const ms=new Date(d+"T00:00:00")-new Date(),days=Math.ceil(ms/864e5);$("cd").textContent=days>0?days+" يوم":days==0?"النهاردة":"عدى";$("cdnote").textContent=$("exname").value}
+$("exdate").value=S("exdate")||"";$("exname").value=S("exname")||"امتحان شامل";$("exdate").onchange=$("exname").oninput=cd;cd();
+let iv=null,left=1500,mode=25;
+function show(){const m=Math.floor(left/60),s=left%60;$("tm").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
+function start(m){stop();mode=m;left=m*60;show();iv=setInterval(()=>{left--;show();if(left<=0){stop();if(mode==25){const k="s"+new Date().toDateString();W(k,(+S(k)||0)+1);ss()}alert("خلصت الجلسة")}},1000)}
+function stop(){clearInterval(iv);iv=null}
+function ss(){$("sessions").textContent=S("s"+new Date().toDateString())||0}ss();pick();
+</script></main></body></html>
