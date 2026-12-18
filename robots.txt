@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://study-sprint.vercel.app/sitemap.xml
+Sitemap: https://study-sprint-dusky.vercel.app/sitemap.xml
